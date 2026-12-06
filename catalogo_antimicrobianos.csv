@@ -1,0 +1,13 @@
+codigo_antimicrobiano,antimicrobiano,familia_farmacologica
+AMK,Amikacina,Aminoglucósidos
+AMP,Ampicilina,Aminopenicilinas
+FEP,Cefepime,Cefalosporinas de 4.ª generación
+FOX,Cefoxitina,Cefamicinas
+CAZ,Ceftazidima,Cefalosporinas de 3.ª generación
+CRO,Ceftriaxona,Cefalosporinas de 3.ª generación
+CIP,Ciprofloxacina,Fluoroquinolonas
+CLI,Clindamicina,Lincosamidas
+ERY,Eritromicina,Macrólidos
+LZD,Linezolid,Oxazolidinonas
+MEM,Meropenem,Carbapenémicos
+VAN,Vancomicina,Glucopéptidos
