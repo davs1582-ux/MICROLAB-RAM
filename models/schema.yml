@@ -1,41 +1,242 @@
-﻿version: 2
+﻿
+version: 2
 
 models:
   - name: stg_antibiogramas
+    description: >
+      Modelo de preparación y estandarización de los datos
+      microbiológicos procedentes de los antibiogramas,
+      destinado al análisis de resistencia antimicrobiana.
     columns:
       - name: paciente_id
+        description: Identificador del paciente.
         data_tests:
           - not_null
+
+      - name: muestra_id
+        description: Identificador de la muestra clínica.
+
       - name: aislamiento_id
+        description: Identificador del aislamiento microbiológico.
         data_tests:
           - not_null
+
       - name: fecha
+        description: Fecha registrada del estudio microbiológico.
         data_tests:
           - not_null
+
+      - name: edad_anios
+        description: Edad del paciente expresada en años.
+
+      - name: sexo
+        description: Sexo registrado del paciente.
+
+      - name: servicio
+        description: Servicio hospitalario asociado al estudio.
+
+      - name: tipo_muestra
+        description: Tipo de muestra clínica procesada.
+
+      - name: microorganismo
+        description: Microorganismo identificado en el cultivo.
+
+      - name: antimicrobiano
+        description: Nombre del antimicrobiano evaluado.
+
       - name: resultado
+        description: >
+          Categoría de interpretación de la sensibilidad
+          antimicrobiana S, I o R, según el estándar aplicado.
         data_tests:
           - not_null
           - accepted_values:
               values: ['S', 'I', 'R']
 
+      - name: origen_dato
+        description: Procedencia del registro microbiológico.
+
   - name: stg_catalogo_antimicrobianos
+    description: >
+      Modelo de preparación y estandarización del catálogo
+      de antimicrobianos utilizado para enriquecer los
+      registros de antibiogramas.
     columns:
       - name: codigo_antimicrobiano
+        description: Código único identificador del antimicrobiano.
         data_tests:
           - unique
           - not_null
 
-  - name: obt_antibiogramas
+      - name: antimicrobiano
+        description: Nombre del antimicrobiano registrado en el catálogo.
+
+      - name: familia_farmacologica
+        description: Familia farmacológica a la que pertenece el antimicrobiano.
+
+  - name: int_antibiogramas_enriquecidos
+    description: >
+      Modelo intermedio que integra los registros de
+      antibiogramas con el catálogo de antimicrobianos,
+      incorporando información farmacológica e indicadores
+      para el análisis de resistencia antimicrobiana.
     columns:
+      - name: paciente_id
+        description: Identificador del paciente.
+
+      - name: muestra_id
+        description: Identificador de la muestra clínica.
+
+      - name: aislamiento_id
+        description: Identificador del aislamiento microbiológico.
+
+      - name: fecha
+        description: Fecha registrada del estudio microbiológico.
+
+      - name: edad_anios
+        description: Edad del paciente expresada en años.
+
+      - name: sexo
+        description: Sexo registrado del paciente.
+
+      - name: servicio
+        description: Servicio hospitalario asociado al estudio.
+
+      - name: tipo_muestra
+        description: Tipo de muestra clínica procesada.
+
+      - name: microorganismo
+        description: Microorganismo identificado en el cultivo.
+
+      - name: antimicrobiano
+        description: Nombre del antimicrobiano evaluado.
+
+      - name: resultado
+        description: Categoría de sensibilidad antimicrobiana S, I o R.
+
+      - name: origen_dato
+        description: Procedencia del registro microbiológico.
+
       - name: codigo_antimicrobiano
+        description: Código del antimicrobiano asociado al catálogo.
+
+      - name: familia_farmacologica
+        description: Familia farmacológica del antimicrobiano.
+
+      - name: indicador_resistencia
+        description: Indicador numérico de resistencia antimicrobiana.
+
+      - name: cantidad_pruebas
+        description: Cantidad de pruebas representadas por el registro.
+
+  - name: obt_antibiogramas
+    description: >
+      Modelo One Big Table que consolida la información
+      microbiológica, demográfica y farmacológica para
+      el análisis de resistencia antimicrobiana.
+    columns:
+      - name: paciente_id
+        description: Identificador del paciente.
+
+      - name: muestra_id
+        description: Identificador de la muestra clínica.
+
+      - name: aislamiento_id
+        description: Identificador del aislamiento microbiológico.
+
+      - name: fecha
+        description: Fecha registrada del estudio microbiológico.
+
+      - name: edad_anios
+        description: Edad del paciente expresada en años.
+
+      - name: sexo
+        description: Sexo registrado del paciente.
+
+      - name: servicio
+        description: Servicio hospitalario asociado al estudio.
+
+      - name: tipo_muestra
+        description: Tipo de muestra clínica procesada.
+
+      - name: microorganismo
+        description: Microorganismo identificado en el cultivo.
+
+      - name: antimicrobiano
+        description: Nombre del antimicrobiano evaluado.
+
+      - name: resultado
+        description: Categoría de sensibilidad antimicrobiana S, I o R.
+
+      - name: origen_dato
+        description: Procedencia del registro microbiológico.
+
+      - name: codigo_antimicrobiano
+        description: Código identificador del antimicrobiano evaluado.
         data_tests:
           - not_null
           - relationships:
               to: ref('stg_catalogo_antimicrobianos')
               field: codigo_antimicrobiano
 
+      - name: familia_farmacologica
+        description: Familia farmacológica del antimicrobiano.
+
+      - name: indicador_resistencia
+        description: Indicador numérico de resistencia antimicrobiana.
+
+      - name: cantidad_pruebas
+        description: Cantidad de pruebas representadas por el registro.
+
   - name: mart_resistencia
+    description: >
+      Modelo analítico de indicadores agregados de resistencia
+      antimicrobiana por periodo, servicio hospitalario,
+      microorganismo y antimicrobiano.
+    data_tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          min_value: 1
+
     columns:
+      - name: anio
+        description: Año calendario del estudio microbiológico.
+
+      - name: mes
+        description: Mes calendario del estudio, entre 1 y 12.
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 1
+              max_value: 12
+
+      - name: servicio
+        description: Servicio hospitalario asociado al estudio.
+
+      - name: microorganismo
+        description: Microorganismo identificado en el cultivo.
+
+      - name: antimicrobiano
+        description: Nombre del antimicrobiano evaluado.
+
+      - name: familia_farmacologica
+        description: Familia farmacológica del antimicrobiano.
+
+      - name: total_pruebas
+        description: Número total de pruebas de sensibilidad del grupo.
+
+      - name: total_resistentes
+        description: Número de pruebas clasificadas en la categoría R.
+
+      - name: total_sensibles
+        description: Número de pruebas clasificadas en la categoría S.
+
+      - name: total_intermedios
+        description: Número de pruebas clasificadas en la categoría I.
+
       - name: porcentaje_resistencia
+        description: Porcentaje de pruebas clasificadas como resistentes.
         data_tests:
           - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 100
+
