@@ -1,0 +1,41 @@
+﻿version: 2
+
+models:
+  - name: stg_antibiogramas
+    columns:
+      - name: paciente_id
+        data_tests:
+          - not_null
+      - name: aislamiento_id
+        data_tests:
+          - not_null
+      - name: fecha
+        data_tests:
+          - not_null
+      - name: resultado
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['S', 'I', 'R']
+
+  - name: stg_catalogo_antimicrobianos
+    columns:
+      - name: codigo_antimicrobiano
+        data_tests:
+          - unique
+          - not_null
+
+  - name: obt_antibiogramas
+    columns:
+      - name: codigo_antimicrobiano
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_catalogo_antimicrobianos')
+              field: codigo_antimicrobiano
+
+  - name: mart_resistencia
+    columns:
+      - name: porcentaje_resistencia
+        data_tests:
+          - not_null

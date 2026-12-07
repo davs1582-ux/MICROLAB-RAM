@@ -1,0 +1,16 @@
+﻿version: 2
+
+sources:
+  - name: microlab_ram
+    database: my_db
+    schema: main
+    tables:
+      - name: antibiogramas
+        description: "Resultados de sensibilidad antimicrobiana"
+
+  - name: microlab_catalogo
+    database: my_db
+    schema: main
+    tables:
+      - name: catalogo_antimicrobianos
+        description: "Catalogo de antimicrobianos y familias farmacologicas"
